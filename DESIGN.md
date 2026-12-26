@@ -78,6 +78,22 @@ surface `#fcfcfc`, ink `#1f1f1f / #3d3d3d / #666`, lines `#e6e6e6`).
   rule: no marquee/spring movement when reduced.
 - Focus visible: 2px indigo-600 outline, 2px offset.
 
+## Notebook UI (the app — see `PRODUCT.md`)
+
+The product surface is a notebook page, not a marketing page:
+
+- **Paper**: `#fcfcfc` page inside the dotted Aceternity frame; faint horizontal rules
+  (`repeating-linear-gradient` every 32px, `#ececec`) + a vertical indigo margin line at 56px.
+- **Cover header**: topic in Instrument Serif italic (Google Fonts substitute for a
+  handwritten/editorial cover), mono-eyebrow meta row (date · level · language · source).
+- **Section tabs**: numbered chips `01–09` in brand indigo (Sarvam trail), section titles
+  two-tone (dark key phrase + grey remainder, Aceternity pattern).
+- **Per-section actions**: Listen (Bulbul TTS), Copy — ghost icon buttons, hidden in print.
+- **Sticky index** (desktop): mono numbered list, active section in brand-700.
+- **Pros/Cons**: two columns, green/red tinted headers (Sarvam accent scales), check/x icons.
+- **Revision summary**: indigo-50 tinted block with left brand border — the "last page" feel.
+- **Print/PDF**: `@media print` strips chrome/buttons, one clean ink page per section flow.
+
 ## Don'ts
 
 - Don't ship Sarvam's fonts or Aceternity's template code/assets/copy — patterns only.
