@@ -13,7 +13,6 @@ import {
   ListOrdered,
   Loader2,
   Play,
-  Sparkles,
   Square,
   Trash2,
   Volume2,
@@ -326,67 +325,62 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="no-print sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
-          <a href="#" className="flex items-center gap-2.5" aria-label="ExplainMeThis home">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-[linear-gradient(to_bottom,#3a3f5c,#1e2033)] text-white shadow-sm">
-              <BookOpen className="h-[18px] w-[18px]" />
-            </span>
-            <span className="leading-none">
-              <span className="block text-[17px] font-semibold tracking-tight">ExplainMeThis</span>
-              <span className="font-mono-label mt-0.5 block text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                Sarvam hackathon · notebook
-              </span>
-            </span>
-          </a>
-          <div className="flex items-center gap-2">
-            <a
-              href="#library"
-              className="relative hidden items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium transition hover:border-brand-300 sm:inline-flex"
-            >
-              <Bookmark className="h-4 w-4 text-brand-700" />
-              Library
-              {library.length > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white">
-                  {library.length}
-                </span>
-              )}
-            </a>
-            <button
-              type="button"
-              disabled={!breakdown}
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(to_bottom,#3a3f5c,#1e2033)] px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition enabled:hover:brightness-125 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Download className="h-4 w-4" />
-              <span className="hidden sm:inline">Download PDF</span>
-              <span className="sm:hidden">PDF</span>
-            </button>
-          </div>
-        </div>
-      </header>
+
+
 
       <main className="dotted-frame mx-auto max-w-6xl px-4 md:px-10">
         {/* Hero + topic input */}
-        <section className="no-print pb-10 pt-12 text-center md:pb-14 md:pt-20">
-          <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-[13px] font-medium text-brand-900">
-            <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-            Powered by Sarvam 105B + Bulbul voice
-          </div>
-          <h1 className="mx-auto mt-6 max-w-3xl text-[42px] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[64px]">
-            Explain me{" "}
-            <span className="bg-highlight px-2 text-white [box-decoration-break:clone]">anything</span>
-            <br className="hidden md:block" /> step by step.
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-[1.75] text-ink-secondary md:text-[20px]">
-            Type a topic and get a notebook page — core answer, types, worked examples,
-            pros &amp; cons, use cases, how it works, history, niche gems and a 30-second
-            revision. Listen to every section aloud.
-          </p>
+        <section className="no-print pb-12 pt-8 md:pt-12">
+          <div className="rounded-[26px] bg-[linear-gradient(135deg,#1d6073,#0e323d)] p-2.5 shadow-[0_28px_55px_-22px_rgba(14,50,61,0.6)] md:p-4">
+            <div className="notebook-paper rounded-[16px] px-6 py-8 md:px-12 md:py-10 md:pl-24">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-hand text-[36px] leading-none text-ink">ExplainMeThis</p>
+                  <p className="font-mono-label mt-1.5 text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                    Sarvam hackathon · notebook
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <a
+                    href="#library"
+                    className="inline-flex -rotate-1 items-center gap-1.5 rounded-full border-2 border-[#2b2b2b]/70 bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[2px_2px_0_rgba(43,43,43,0.8)] transition hover:rotate-0"
+                  >
+                    <Bookmark className="h-4 w-4 text-[#175263]" />
+                    Library
+                    {library.length > 0 && (
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#175263] px-1 text-[11px] font-semibold text-white">
+                        {library.length}
+                      </span>
+                    )}
+                  </a>
+                  <button
+                    type="button"
+                    disabled={!breakdown}
+                    onClick={() => window.print()}
+                    className="inline-flex rotate-1 items-center gap-1.5 rounded-full bg-[#12424f] px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-[2px_2px_0_rgba(43,43,43,0.8)] transition hover:rotate-0 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Download className="h-4 w-4" />
+                    PDF
+                  </button>
+                </div>
+              </div>
+              <span className="font-mono-label mt-5 inline-block -rotate-2 rounded-sm border-[1.5px] border-[#175263] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#175263]">
+                Sarvam 105B × Bulbul voice
+              </span>
+              <h1 className="font-hand mt-5 text-[46px] leading-[1.02] text-ink md:text-[66px]">
+                Explain me{" "}
+                <span className="bg-[linear-gradient(transparent_58%,#ffe58a_58%)] px-1 [box-decoration-break:clone]">
+                  anything
+                </span>
+                ,<br />
+                step by step…
+              </h1>
+              <p className="font-hand mt-3 -rotate-1 text-[25px] leading-snug text-[#b3553f]">
+                write a topic below — it becomes a full notebook breakdown (9 sections, with voice)
+              </p>
 
           <form
-            className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-2xl border border-line bg-white p-2 shadow-[0_8px_30px_-12px_rgba(31,31,31,0.18)] focus-within:border-brand-400"
+            className="mt-9 flex max-w-3xl items-end gap-3 border-b-[3px] border-[#2b2b2b]/70 pb-2.5 transition-colors focus-within:border-[#175263]"
             onSubmit={(e) => {
               e.preventDefault();
               void generate();
@@ -395,57 +389,83 @@ export default function Home() {
             <input
               value={topicInput}
               onChange={(e) => setTopicInput(e.target.value)}
-              placeholder="Enter a topic — e.g. Photosynthesis, UPI, Black holes…"
+              placeholder="write your topic here…"
               aria-label="Topic to explain"
-              className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-ink-muted"
+              className="font-hand min-w-0 flex-1 bg-transparent text-[30px] leading-tight text-ink outline-none placeholder:text-ink-muted/70 md:text-[34px]"
             />
             <button
               type="submit"
               disabled={loading || !topicInput.trim()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[linear-gradient(to_bottom,#3a3f5c,#1e2033)] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition enabled:hover:brightness-125 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex shrink-0 -rotate-1 items-center gap-1.5 rounded-full bg-[#12424f] px-5 py-2.5 text-sm font-semibold text-white shadow-[3px_3px_0_rgba(43,43,43,0.85)] transition enabled:hover:brightness-125 enabled:active:translate-x-[2px] enabled:active:translate-y-[2px] enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
               Break it down
             </button>
           </form>
+          <p className="font-hand mt-2.5 text-[20px] leading-none text-ink-muted">
+            e.g. Photosynthesis, UPI, Black holes…
+          </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
-            <div className="flex items-center gap-1 rounded-full border border-line bg-white p-1" role="group" aria-label="Depth level">
-              {LEVELS.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setLevel(l.id)}
-                  className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
-                    level === l.id ? "bg-sr-slate text-white" : "text-ink-secondary hover:bg-surface-tertiary"
-                  }`}
-                >
-                  {l.label.split(" — ")[0]}
-                </button>
-              ))}
+          <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-5">
+            <div>
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                Depth — tick one
+              </p>
+              <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Depth level">
+                {LEVELS.map((l) => {
+                  const active = level === l.id;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setLevel(l.id)}
+                      className="flex items-center gap-2 transition hover:scale-[1.03]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={
+                          active
+                            ? "grid h-5 w-5 place-items-center rounded-[5px] border-2 border-[#175263] bg-[#175263] text-white"
+                            : "grid h-5 w-5 place-items-center rounded-[5px] border-2 border-[#c65d43]/80 bg-white"
+                        }
+                      >
+                        {active && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
+                      </span>
+                      <span className="font-hand text-[26px] leading-none text-ink">
+                        {l.label.split(" — ")[0]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <label className="flex items-center gap-2 text-sm text-ink-secondary">
-              <span className="hidden sm:inline">Voice &amp; language</span>
-              <select
-                value={languageCode}
-                onChange={(e) => setLanguageCode(e.target.value)}
-                aria-label="Explanation and voice language"
-                className="rounded-full border border-line bg-white px-3.5 py-2 text-sm font-medium outline-none transition focus:border-brand-400"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
+            <label className="block">
+              <span className="font-mono-label block text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                Voice &amp; language
+              </span>
+              <span className="mt-1 block border-b-[3px] border-[#2b2b2b]/70 pb-1 transition-colors focus-within:border-[#175263]">
+                <select
+                  value={languageCode}
+                  onChange={(e) => setLanguageCode(e.target.value)}
+                  aria-label="Explanation and voice language"
+                  className="font-hand bg-transparent text-[25px] leading-tight text-ink outline-none"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </span>
             </label>
           </div>
 
-          <div className="mt-7 flex flex-col items-center gap-2.5">
+          <div className="mt-9 flex flex-col items-start gap-2.5">
             <p className="font-hand -rotate-2 text-[24px] leading-none text-[#b3553f]">
               topic stickers — pick a quest
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm">
+            <div className="flex flex-wrap items-center justify-start gap-2.5 text-sm">
               {SAMPLE_TOPICS.map((s, i) => (
                 <button
                   key={s}
@@ -460,10 +480,12 @@ export default function Home() {
           </div>
 
           {errorMsg && (
-            <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-accent-red-50 bg-[#fdf3f1] px-4 py-3 text-sm text-[#8c2b1d]" role="alert">
+            <p className="mt-6 max-w-2xl rounded-xl border border-accent-red-50 bg-[#fdf3f1] px-4 py-3 text-sm text-[#8c2b1d]" role="alert">
               {errorMsg}
             </p>
           )}
+            </div>
+          </div>
         </section>
 
         {/* Loading skeleton */}
@@ -501,11 +523,11 @@ export default function Home() {
                 body: "One click prints a clean notebook page — sections, examples and revision, ready to revise from anywhere.",
               },
             ].map((f) => (
-              <article key={f.title} className="rounded-2xl border border-line bg-white p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-brand-50 text-brand-700">
+              <article key={f.title} className="rounded-[20px] border border-[#e7ddc8] bg-[#fffdf4] p-6 shadow-[0_14px_30px_-18px_rgba(31,31,31,0.35)]">
+                <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-[#e8f1f6] text-[#175263]">
                   <f.icon className="h-5 w-5" />
                 </span>
-                <h3 className="mt-4 text-[17px] font-semibold tracking-tight">{f.title}</h3>
+                <h3 className="font-hand mt-3 text-[27px] leading-none text-[#175263]">{f.title}</h3>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-ink-secondary">{f.body}</p>
               </article>
             ))}
@@ -875,7 +897,7 @@ export default function Home() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-brand-700">Saved</p>
-                <h2 className="mt-1.5 text-[26px] font-semibold tracking-tight">My notebook shelf</h2>
+                <h2 className="font-hand mt-1 text-[36px] leading-none text-[#175263]">my notebook shelf</h2>
               </div>
               <p className="font-mono-label text-xs uppercase tracking-[0.14em] text-ink-muted">
                 {library.length} {library.length === 1 ? "page" : "pages"} · on this device
@@ -921,11 +943,11 @@ export default function Home() {
 
       <footer className="no-print border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 md:px-6">
-          <p className="text-sm text-ink-muted">
-            <span className="font-semibold text-ink">ExplainMeThis</span> — anything, explained simply.
+          <p className="font-hand text-[24px] leading-none text-ink">
+            ExplainMeThis <span className="text-[#b3553f]">— anything, explained simply.</span>
           </p>
-          <p className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-            Sarvam 105B · Bulbul v4 Flash TTS
+          <p className="font-mono-label inline-block -rotate-1 rounded-sm border-[1.5px] border-[#175263] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#175263]">
+            Sarvam 105B × Bulbul v4 Flash TTS
           </p>
         </div>
       </footer>

@@ -84,6 +84,10 @@ The product surface is a notebook page, not a marketing page:
 
 - **Paper**: `#fcfcfc` page inside the dotted Aceternity frame; faint horizontal rules
   (`repeating-linear-gradient` every 32px, `#ececec`) + a vertical indigo margin line at 56px.
+- **Entry = cover page, not a hero**: no website header/hero. The topic is *written* on a
+  ruled line inside the same teal cover; depth is planner tick-boxes in handwriting,
+  language is a ruled-line field, sample topics are die-cut stickers, and the Sarvam credit
+  is a rotated rubber stamp. Library/PDF live as stickers on the cover.
 - **Cover header**: topic in Instrument Serif italic (Google Fonts substitute for a
   handwritten/editorial cover), mono-eyebrow meta row (date · level · language · source).
 - **Section tabs**: numbered chips `01–09` in brand indigo (Sarvam trail), section titles
