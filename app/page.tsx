@@ -879,9 +879,9 @@ export default function Home() {
                     href={`#sec-${m.id}`}
                     title={m.title}
                     style={{ background: TAB_COLORS[i % TAB_COLORS.length] }}
-                    className="group flex h-12 items-center justify-center rounded-l-[4px] rounded-r-[10px] shadow-[2px_3px_8px_rgba(0,0,0,0.3)] transition-all hover:w-[40px]"
+                    className="group flex h-24 items-center justify-center overflow-hidden rounded-l-[4px] rounded-r-[10px] shadow-[2px_3px_8px_rgba(0,0,0,0.3)] transition-all hover:w-[40px]"
                   >
-                    <span className="font-mono-label rotate-180 text-[9px] font-bold uppercase tracking-[0.18em] text-white [writing-mode:vertical-rl]">
+                    <span className="font-mono-label rotate-180 whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.12em] text-white [writing-mode:vertical-rl]">
                       {TAB_SHORT[i % TAB_SHORT.length]}
                     </span>
                   </a>
