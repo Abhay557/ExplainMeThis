@@ -9,9 +9,6 @@ Worked Examples · Advantages vs Disadvantages · Use Cases · How It Works · H
 Niche Knowledge · Revision Summary) → listen to any section in Bulbul voice → save to
 your library or download the page as PDF.
 
-- Spec: [`PRODUCT.md`](./PRODUCT.md) · Design system: [`DESIGN.md`](./DESIGN.md)
-- Remote: https://github.com/Abhay557/ExplainMeThis.git
-
 ## Run it
 
 ```bash
@@ -33,9 +30,3 @@ Design direction was collected from two sources (analysis + tokens in `docs/desi
 |---|---|
 | [sarvam.ai](https://www.sarvam.ai) | Light, airy visual system: indigo palette, pill buttons, huge section spacing, tight display type, soft glows |
 | [Aceternity — Design & Development Studio Template](https://ui.aceternity.com/templates/design-development-studio-template) | Page structure: floating nav, highlighted-phrase headlines, process sections, services bento, split pricing |
-
-- [`DESIGN.md`](./DESIGN.md) — synthesized design system (read this first when building UI)
-- [`docs/design/sarvam.md`](./docs/design/sarvam.md) · [`docs/design/aceternity-studio-template.md`](./docs/design/aceternity-studio-template.md) · [`docs/design/tokens.css`](./docs/design/tokens.css)
-
-> Sarvam's fonts (Matter, Season Mix) and Aceternity's Pro template assets are not copied —
-> free substitutes and original patterns only.
