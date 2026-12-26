@@ -1,0 +1,81 @@
+/*
+ * ExplainMeThis design tokens — synthesized 2026-12-26.
+ * Indigo scale, surfaces, text, strokes and accent scales: observed values from sarvam.ai.
+ * Highlight blue: observed approximation from the Aceternity studio template screenshots.
+ * Fonts: Sarvam uses proprietary Matter / Season Mix — substitutes listed here.
+ */
+:root {
+  /* Brand indigo (Sarvam scale) */
+  --color-brand-50: #fafcff;
+  --color-brand-100: #e8effc;
+  --color-brand-200: #d2dff9;
+  --color-brand-300: #a7c0f1;
+  --color-brand-400: #81a0e9;
+  --color-brand-500: #6a88e2;
+  --color-brand-600: #556adc;
+  --color-brand-700: #4250d5;
+  --color-brand-800: #333399;
+  --color-brand-900: #212191;
+  --color-brand-950: #11115b;
+
+  /* Aceternity-style bright blue for highlighted phrases / pricing column */
+  --color-highlight: #2b6bff;
+  --color-highlight-deep: #1f5cff;
+
+  /* Surfaces (Sarvam sf-*), text (tx-*), strokes (st-*) */
+  --color-surface: #fcfcfc;
+  --color-surface-raised: #ffffff;
+  --color-surface-secondary: #f5f5f5;
+  --color-surface-tertiary: #f0f0f0;
+  --color-ink: #1f1f1f;
+  --color-ink-secondary: #3d3d3d;
+  --color-ink-muted: #666666;
+  --color-ink-accent: #c4733d;
+  --color-line: #e6e6e6;
+  --color-line-soft: #f0f0f0;
+  --color-line-dotted: #d4d4d4;
+  --color-black-soft: #141414;
+  --color-slate-dark: #2a2c33;
+
+  /* Accent scales (Sarvam) — mid-step + tint listed */
+  --color-accent-green-50: #f2f8eb;
+  --color-accent-green-600: #6ea335;
+  --color-accent-orange-50: #fffbfa;
+  --color-accent-orange-600: #ee7944;
+  --color-accent-yellow-50: #fff8e6;
+  --color-accent-yellow-500: #feb12b;
+  --color-accent-pink-50: #fceaf0;
+  --color-accent-pink-500: #b12060;
+  --color-accent-red-50: #fde7e2;
+  --color-accent-red-600: #a21913;
+
+  /* Gradients (Sarvam) */
+  --gradient-hero-glow: radial-gradient(ellipse, #a5bbfc 0%, #d5e2ff 40%, transparent 70%);
+  --gradient-primary-btn: linear-gradient(to bottom, #3a3f5c 0%, #1e2033 100%);
+  --gradient-secondary-btn: linear-gradient(to bottom, #ffffff 0%, #f0f1f5 100%);
+  --gradient-ticker: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+
+  /* Type — substitutes for Matter (body) and Season Mix (display) */
+  --font-sans: "Inter", "Geist Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geist Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "Courier New", monospace;
+
+  /* Radii */
+  --radius-card: 1rem;        /* 16px — Sarvam feature cards */
+  --radius-panel: 1.25rem;    /* 20px — Aceternity service/process cards */
+  --radius-btn: 999px;        /* pill — Sarvam CTAs */
+  --radius-btn-studio: 0.625rem; /* 10px — Aceternity CTAs */
+
+  /* Motion (Sarvam easing) */
+  --ease-out-expo: cubic-bezier(0.2, 0, 0, 1);
+  --duration-ui: 350ms;
+  --duration-reveal: 800ms;
+  --ease-reveal: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-ui: 0ms;
+    --duration-reveal: 0ms;
+  }
+}

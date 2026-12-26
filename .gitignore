@@ -1,0 +1,8 @@
+node_modules/
+.next/
+dist/
+.env*
+*.log
+
+# Local-only design reference screenshots (not committed)
+.design-refs/
