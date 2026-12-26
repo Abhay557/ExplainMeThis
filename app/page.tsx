@@ -67,6 +67,8 @@ export default function Home() {
   const [topicInput, setTopicInput] = useState("");
   const [level, setLevel] = useState<string>("standard");
   const [languageCode, setLanguageCode] = useState<string>("en-IN");
+  /** Listening language — switchable anytime without regenerating the notebook. */
+  const [audioLanguageCode, setAudioLanguageCode] = useState<string>("en-IN");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [breakdown, setBreakdown] = useState<Breakdown | null>(null);
@@ -84,6 +86,8 @@ export default function Home() {
   const playTokenRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const stopResolveRef = useRef<(() => void) | null>(null);
+  /** section+language -> translated text (Mayura), so switching back is free. */
+  const translationCacheRef = useRef(new Map<string, string>());
 
   useEffect(() => {
     try {
@@ -168,16 +172,55 @@ export default function Home() {
   );
 
   const playSection = useCallback(
-    async (section: BreakdownSection, uiId: string, lang: string): Promise<boolean> => {
+    async (section: BreakdownSection, uiId: string): Promise<boolean> => {
+      if (!breakdown) return false;
       const myToken = ++playTokenRef.current;
       setSpeakingId(uiId);
+      const contentLang = breakdown.languageCode;
+      const audioLang = audioLanguageCode;
+
+      // Audio language != notebook language: translate this section on the
+      // fly (Mayura, cached per section+language) — never regenerate the
+      // whole breakdown, so switching voices costs no LLM tokens.
+      let sourceText = sectionPlainText(section);
+      let speechLang = contentLang;
+      if (audioLang !== contentLang) {
+        const cacheKey = `${breakdown.topic}|${section.id}|${audioLang}`;
+        const cached = translationCacheRef.current.get(cacheKey);
+        if (cached) {
+          sourceText = cached;
+          speechLang = audioLang;
+        } else {
+          try {
+            const tres = await fetch("/api/translate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text: sourceText,
+                sourceLanguageCode: contentLang,
+                targetLanguageCode: audioLang,
+              }),
+            });
+            const tdata = await tres.json().catch(() => ({}));
+            if (playTokenRef.current !== myToken) return false;
+            if (tdata.translated) {
+              translationCacheRef.current.set(cacheKey, tdata.translated);
+              sourceText = tdata.translated;
+              speechLang = audioLang;
+            }
+          } catch {
+            /* fall back to speaking in the notebook's language */
+          }
+        }
+      }
+
       // Speak formulas as words ("x squared", "1 over 2"), not raw LaTeX.
-      const text = toSpeakableText(sectionPlainText(section));
+      const text = toSpeakableText(sourceText);
       try {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, languageCode: lang }),
+          body: JSON.stringify({ text, languageCode: speechLang }),
         });
         const data = await res.json().catch(() => ({}));
         if (playTokenRef.current !== myToken) return false;
@@ -204,25 +247,25 @@ export default function Home() {
           }
           return completed && playTokenRef.current === myToken;
         }
-        return await browserSpeak(text, lang, myToken);
+        return await browserSpeak(text, speechLang, myToken);
       } catch {
         if (playTokenRef.current !== myToken) return false;
-        return await browserSpeak(text, lang, myToken);
+        return await browserSpeak(text, speechLang, myToken);
       } finally {
         if (playTokenRef.current === myToken) setSpeakingId(null);
       }
     },
-    [browserSpeak, playOneAudio],
+    [audioLanguageCode, breakdown, browserSpeak, playOneAudio],
   );
 
   const handleListen = useCallback(
-    (section: BreakdownSection, lang: string) => {
+    (section: BreakdownSection) => {
       if (speakingId === section.id) {
         stopSpeaking();
         return;
       }
       stopSpeaking();
-      void playSection(section, section.id, lang).then((ok) => {
+      void playSection(section, section.id).then((ok) => {
         if (ok) markExplored(section.id);
       });
     },
@@ -236,10 +279,9 @@ export default function Home() {
       return;
     }
     stopSpeaking();
-    const lang = breakdown.languageCode;
     void (async () => {
       for (const section of breakdown.sections) {
-        const ok = await playSection(section, `all:${section.id}`, lang);
+        const ok = await playSection(section, `all:${section.id}`);
         if (!ok) break;
         markExplored(section.id);
       }
@@ -266,6 +308,7 @@ export default function Home() {
         if (!data.breakdown) throw new Error(data.error || "Generation failed");
         setBreakdown(data.breakdown as Breakdown);
         setExploredIds([]);
+        setAudioLanguageCode(data.breakdown.languageCode);
         if (data.warning) setErrorMsg(data.warning);
         requestAnimationFrame(() =>
           document.getElementById("notebook")?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -307,6 +350,7 @@ export default function Home() {
       stopSpeaking();
       setBreakdown(entry.breakdown);
       setExploredIds([]);
+      setAudioLanguageCode(entry.breakdown.languageCode);
       requestAnimationFrame(() =>
         document.getElementById("notebook")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       );
@@ -389,9 +433,9 @@ export default function Home() {
             <input
               value={topicInput}
               onChange={(e) => setTopicInput(e.target.value)}
-              placeholder="write your topic here…"
+              placeholder="Write your topic here…"
               aria-label="Topic to explain"
-              className="font-hand min-w-0 flex-1 bg-transparent text-[30px] leading-tight text-ink outline-none placeholder:text-ink-muted/70 md:text-[34px]"
+              className="min-w-0 flex-1 bg-transparent text-[19px] font-medium leading-tight text-ink outline-none placeholder:text-ink-muted/70"
             />
             <button
               type="submit"
@@ -402,7 +446,7 @@ export default function Home() {
               Break it down
             </button>
           </form>
-          <p className="font-hand mt-2.5 text-[20px] leading-none text-ink-muted">
+          <p className="mt-2.5 text-sm leading-none text-ink-muted">
             e.g. Photosynthesis, UPI, Black holes…
           </p>
 
@@ -432,7 +476,7 @@ export default function Home() {
                       >
                         {active && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
                       </span>
-                      <span className="font-hand text-[26px] leading-none text-ink">
+                      <span className="text-[15px] font-medium leading-none text-ink">
                         {l.label.split(" — ")[0]}
                       </span>
                     </button>
@@ -442,14 +486,14 @@ export default function Home() {
             </div>
             <label className="block">
               <span className="font-mono-label block text-[10px] uppercase tracking-[0.2em] text-ink-muted">
-                Voice &amp; language
+                Notebook language
               </span>
               <span className="mt-1 block border-b-[3px] border-[#2b2b2b]/70 pb-1 transition-colors focus-within:border-[#175263]">
                 <select
                   value={languageCode}
                   onChange={(e) => setLanguageCode(e.target.value)}
                   aria-label="Explanation and voice language"
-                  className="font-hand bg-transparent text-[25px] leading-tight text-ink outline-none"
+                  className="bg-transparent text-[15px] font-medium leading-tight text-ink outline-none"
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -620,12 +664,7 @@ export default function Home() {
             >
               {/* Cover */}
               <header className="rise-in relative">
-                <span className="no-print absolute right-2 top-10 hidden rotate-[-3deg] md:block" aria-hidden="true">
-                  <span className="relative inline-block rounded-full border-2 border-[#2b2b2b] bg-white px-3.5 py-1.5 font-hand text-[22px] leading-none text-[#b3553f] shadow-[2px_3px_0_rgba(43,43,43,0.9)]">
-                    {breakdown.source === "sarvam" ? "live breakdown!" : "new quest!"}
-                    <span className="absolute -bottom-[7px] left-7 h-3 w-3 rotate-45 border-b-2 border-r-2 border-[#2b2b2b] bg-white" />
-                  </span>
-                </span>
+
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p className="font-mono-label text-[11px] uppercase tracking-[0.22em] text-brand-700">
                     ExplainMeThis · Notebook
@@ -639,15 +678,21 @@ export default function Home() {
                   >
                     {breakdown.source === "sarvam" ? "Sarvam 105B · Live" : "Demo content"}
                   </span>
+                  <span className="no-print ml-auto hidden rotate-[-3deg] sm:inline-block" aria-hidden="true">
+                    <span className="relative inline-block rounded-full border-2 border-[#2b2b2b] bg-white px-3.5 py-1.5 font-hand text-[21px] leading-none text-[#b3553f] shadow-[2px_3px_0_rgba(43,43,43,0.9)]">
+                      {breakdown.source === "sarvam" ? "live breakdown!" : "new quest!"}
+                      <span className="absolute -bottom-[7px] left-6 h-3 w-3 rotate-45 border-b-2 border-r-2 border-[#2b2b2b] bg-white" />
+                    </span>
+                  </span>
                 </div>
-                <h2 className="font-notebook mt-4 text-[38px] italic leading-[1.08] md:text-[52px]">
+                <h2 className="font-notebook mt-4 text-[38px] leading-[1.12] md:text-[52px]">
                   {breakdown.topic}
                 </h2>
                 <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-ink-secondary">
                   {breakdown.tagline}
                 </p>
                 <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-                  <p className="font-mono-label text-xs uppercase tracking-[0.14em] text-ink-muted">
+                  <p className="font-mono-label text-xs uppercase tracking-[0.08em] text-ink-muted">
                     {new Date(breakdown.generatedAt).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
@@ -692,6 +737,24 @@ export default function Home() {
                     <span className="font-mono-label text-[10px] uppercase tracking-[0.16em] text-ink-muted">
                       Bulbul voice
                     </span>
+                    <label className="ml-auto flex items-center gap-2 text-[13px] font-medium text-ink-secondary">
+                      Audio
+                      <select
+                        value={audioLanguageCode}
+                        onChange={(e) => {
+                          stopSpeaking();
+                          setAudioLanguageCode(e.target.value);
+                        }}
+                        aria-label="Audio language"
+                        className="rounded-full border-2 border-[#2b2b2b]/25 bg-white px-3 py-1.5 text-[13px] font-medium outline-none transition focus:border-[#175263]"
+                      >
+                        {LANGUAGES.map((l) => (
+                          <option key={l.code} value={l.code}>
+                            {l.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -719,6 +782,10 @@ export default function Home() {
                       PDF
                     </button>
                   </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+                    Switch audio language anytime — the section is translated and spoken on the fly
+                    (cached), so the notebook is generated only once.
+                  </p>
                 </div>
               </header>
 
@@ -751,7 +818,7 @@ export default function Home() {
                         <div className="no-print ml-auto flex shrink-0 items-center gap-1.5 pt-1">
                           <button
                             type="button"
-                            onClick={() => handleListen(section, breakdown.languageCode)}
+                            onClick={() => handleListen(section)}
                             aria-label={isSpeaking ? `Stop ${section.title}` : `Listen to ${section.title}`}
                             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition active:scale-[0.96] ${
                               isSpeaking

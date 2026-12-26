@@ -1,4 +1,4 @@
-import { Breakdown, BreakdownSection, SECTION_META, LANGUAGES } from "./types";
+import { Breakdown, BreakdownSection, SECTION_META, LANGUAGES, chunkText } from "./types";
 
 const API_BASE = "https://api.sarvam.ai";
 
@@ -192,4 +192,53 @@ export async function synthesizeWithSarvam(
   }
   if (audios.length === 0) throw new Error("Sarvam TTS returned no audio");
   return audios;
+}
+
+/**
+ * Translate already-generated notebook text into another language for audio
+ * playback (Mayura). This is the cheap path: switching the listening
+ * language never regenerates the breakdown with the LLM. Results are
+ * cached client-side per section+language, so re-listening is free.
+ * Input is chunked under the 1,000-char mayura:v1 limit.
+ */
+export async function translateWithSarvam(
+  text: string,
+  sourceCode: string,
+  targetCode: string,
+): Promise<string> {
+  const key = apiKey();
+  if (!key) throw new Error("SARVAM_API_KEY not configured");
+  if (sourceCode === targetCode) return text;
+
+  const model = process.env.SARVAM_TRANSLATE_MODEL || "mayura:v1";
+  const chunks = chunkText(text, 900);
+  const parts: string[] = [];
+
+  for (const chunk of chunks) {
+    const body: Record<string, string> = {
+      input: chunk,
+      source_language_code: sourceCode,
+      target_language_code: targetCode,
+      model,
+    };
+    if (model.startsWith("mayura")) body.mode = "modern-colloquial";
+
+    const res = await fetch(`${API_BASE}/translate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-subscription-key": key,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      throw new Error(`Sarvam translate ${res.status}: ${errBody.slice(0, 300)}`);
+    }
+    const data = (await res.json()) as { translated_text?: string; translatedText?: string };
+    const translated = data.translated_text || data.translatedText || "";
+    if (!translated) throw new Error("Sarvam translate returned empty text");
+    parts.push(translated);
+  }
+  return parts.join(" ");
 }

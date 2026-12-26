@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { Caveat, Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import {
+  Caveat,
+  Inter,
+  Instrument_Serif,
+  JetBrains_Mono,
+  Noto_Sans_Devanagari,
+  Noto_Serif_Devanagari,
+} from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -30,6 +37,21 @@ const caveat = Caveat({
   display: "swap",
 });
 
+/** Devanagari (and other Indic scripts) — proper rendering for Hindi etc. breakdowns. */
+const notoSansDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-sans-dev",
+  display: "swap",
+});
+
+const notoSerifDevanagari = Noto_Serif_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "600"],
+  variable: "--font-noto-serif-dev",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "ExplainMeThis — Learn anything, step by step",
   description:
@@ -38,7 +60,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${caveat.variable}`}>
+    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${caveat.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable}`}>
       <body>{children}</body>
     </html>
   );

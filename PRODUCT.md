@@ -31,7 +31,8 @@ down step-by-step into a readable notebook page.
 |---|---|---|
 | Breakdown generation | Chat Completions — `sarvam-105b` (`SARVAM_MODEL`) | `POST https://api.sarvam.ai/v1/chat/completions`, header `api-subscription-key` |
 | Per-section speech | Bulbul v4 Flash TTS — `bulbul:v4-flash` | `POST https://api.sarvam.ai/text-to-speech`, base64 `audios[]`; ≤2,500 chars/request → client queues chunks |
-| Languages | Bulbul: `en-IN, hi-IN, bn-IN, gu-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN` | UI language picker; explanation language follows picker |
+| Audio-language switching | Mayura translation — `mayura:v1` (`POST /translate`) | Notebook is generated **once** in the chosen notebook language. Switching the *audio* language anytime translates just that section (chunked ≤900 chars, modern-colloquial) and speaks it with Bulbul — cached per section+language, so re-listens and switching back cost nothing. No LLM regeneration. |
+| Languages | Bulbul/Mayura: `en-IN, hi-IN, bn-IN, gu-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN` | Separate pickers: *Notebook language* (generation) vs *Audio* (listening, in the player sticker) |
 
 Key handling: `SARVAM_API_KEY` lives server-side only (`.env.local`, never committed).
 Without a key (or on API failure) the app falls back to built-in sample breakdowns and

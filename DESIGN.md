@@ -36,6 +36,7 @@ surface `#fcfcfc`, ink `#1f1f1f / #3d3d3d / #666`, lines `#e6e6e6`).
 | Body / UI | Inter / Geist Sans 400–500 | 15–16px, lh 1.6 |
 | Hero sub | Inter 400 | 16px → 20px, lh 1.75, ink-secondary |
 | Eyebrow / labels | Geist Mono or Inter 500 uppercase | 12–14px, tracking 0.14–0.18em, ink-muted or brand-900 |
+| Indic scripts (Hindi etc.) | Noto Sans Devanagari (body) + Noto Serif Devanagari (display) | Loaded via next/font; stacked after Inter/Instrument Serif so Devanagari breakdowns render in proper fonts, not browser fallbacks. Handwriting (Caveat) is kept only for small annotations — controls and inputs use clean sans. |
 
 ## Layout
 

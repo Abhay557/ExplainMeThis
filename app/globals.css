@@ -43,12 +43,12 @@ html {
 body {
   background: var(--color-surface);
   color: var(--color-ink);
-  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), var(--font-noto-sans-dev), system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .font-notebook {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-instrument), var(--font-noto-serif-dev), Georgia, serif;
 }
 
 .font-hand {
@@ -69,14 +69,14 @@ body {
   background-color: #fffdf4;
   background-image:
     linear-gradient(90deg, transparent 55px, rgba(85, 106, 220, 0.32) 55px, rgba(85, 106, 220, 0.32) 57px, transparent 57px),
-    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ece4cf 31px, #ece4cf 32px);
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #f2ecdb 31px, #f2ecdb 32px);
 }
 
 @media (max-width: 767px) {
   .notebook-paper {
     background-image:
       linear-gradient(90deg, transparent 27px, rgba(85, 106, 220, 0.32) 27px, rgba(85, 106, 220, 0.32) 29px, transparent 29px),
-      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ece4cf 31px, #ece4cf 32px);
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #f2ecdb 31px, #f2ecdb 32px);
   }
 }
 
