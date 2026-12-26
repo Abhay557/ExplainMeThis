@@ -1,0 +1,9 @@
+Build notebook explainer app with Sarvam 105B and Bulbul TTS
+
+Next.js app: topic input renders a 9-section notebook page (core
+answer, types, worked examples, pros vs cons, use cases, how it works,
+history, niche knowledge, revision summary) with per-section Listen
+via Sarvam Bulbul v4 Flash, full-page reading, local library, and
+print-to-PDF export. Server routes keep SARVAM_API_KEY private and
+fall back to built-in demo breakdowns + browser voice when no key is
+configured, so the demo never dead-ends.

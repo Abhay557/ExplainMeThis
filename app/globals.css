@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fafcff;
+  --color-brand-100: #e8effc;
+  --color-brand-200: #d2dff9;
+  --color-brand-300: #a7c0f1;
+  --color-brand-400: #81a0e9;
+  --color-brand-500: #6a88e2;
+  --color-brand-600: #556adc;
+  --color-brand-700: #4250d5;
+  --color-brand-800: #333399;
+  --color-brand-900: #212191;
+  --color-brand-950: #11115b;
+
+  --color-highlight: #2b6bff;
+  --color-highlight-deep: #1f5cff;
+
+  --color-surface: #fcfcfc;
+  --color-surface-secondary: #f5f5f5;
+  --color-surface-tertiary: #f0f0f0;
+  --color-ink: #1f1f1f;
+  --color-ink-secondary: #3d3d3d;
+  --color-ink-muted: #666666;
+  --color-line: #e6e6e6;
+  --color-line-soft: #f0f0f0;
+  --color-accent-green-50: #f2f8eb;
+  --color-accent-green-600: #6ea335;
+  --color-accent-orange-50: #fffbfa;
+  --color-accent-orange-600: #ee7944;
+  --color-accent-yellow-50: #fff8e6;
+  --color-accent-yellow-500: #feb12b;
+  --color-accent-pink-50: #fceaf0;
+  --color-accent-pink-500: #b12060;
+  --color-accent-red-50: #fde7e2;
+  --color-sr-slate: #2a2c33;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-notebook {
+  font-family: var(--font-instrument), Georgia, serif;
+}
+
+.font-mono-label {
+  font-family: var(--font-jetbrains), ui-monospace, "Courier New", monospace;
+}
+
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-brand-950);
+}
+
+/* Notebook paper: indigo margin line + faint ruled lines */
+.notebook-paper {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(90deg, transparent 55px, rgba(85, 106, 220, 0.32) 55px, rgba(85, 106, 220, 0.32) 57px, transparent 57px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #eef0f4 31px, #eef0f4 32px);
+}
+
+@media (max-width: 767px) {
+  .notebook-paper {
+    background-image:
+      linear-gradient(90deg, transparent 27px, rgba(85, 106, 220, 0.32) 27px, rgba(85, 106, 220, 0.32) 29px, transparent 29px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #eef0f4 31px, #eef0f4 32px);
+  }
+}
+
+/* Subtle paper edge shadow for the notebook page */
+.notebook-shadow {
+  box-shadow:
+    0 1px 2px rgba(31, 31, 31, 0.05),
+    0 12px 32px -12px rgba(31, 31, 31, 0.14),
+    0 0 0 1px rgba(31, 31, 31, 0.04);
+}
+
+/* Dotted Aceternity page frame */
+.dotted-frame {
+  border-left: 1px dotted #c9c9c9;
+  border-right: 1px dotted #c9c9c9;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise-in {
+  animation: rise-in 0.7s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---- Print / Save as PDF ---- */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #ffffff; }
+  .notebook-page {
+    box-shadow: none !important;
+    border: none !important;
+    background-image: linear-gradient(90deg, transparent 55px, rgba(85, 106, 220, 0.25) 55px, rgba(85, 106, 220, 0.25) 57px, transparent 57px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .notebook-section { break-inside: avoid; }
+  @page { margin: 14mm; }
+}
