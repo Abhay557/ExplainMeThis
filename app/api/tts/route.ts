@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { synthesizeWithSarvam, hasSarvamKey } from "@/lib/sarvam-server";
 import { chunkText } from "@/lib/types";
+import { toSpeakableText } from "@/lib/speech";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -19,7 +20,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Text is required" }, { status: 400 });
   }
 
-  const chunks = chunkText(text, 2400);
+  // Formulas/markdown must reach Bulbul as spoken words, never raw LaTeX.
+  const spoken = toSpeakableText(text);
+  const chunks = chunkText(spoken, 2400);
 
   if (!hasSarvamKey()) {
     // Client falls back to browser speechSynthesis with these chunks.

@@ -27,6 +27,7 @@ import {
   chunkText,
   sectionPlainText,
 } from "@/lib/types";
+import { toSpeakableText } from "@/lib/speech";
 
 interface LibraryEntry {
   id: string;
@@ -159,7 +160,8 @@ export default function Home() {
     async (section: BreakdownSection, uiId: string, lang: string): Promise<boolean> => {
       const myToken = ++playTokenRef.current;
       setSpeakingId(uiId);
-      const text = sectionPlainText(section);
+      // Speak formulas as words ("x squared", "1 over 2"), not raw LaTeX.
+      const text = toSpeakableText(sectionPlainText(section));
       try {
         const res = await fetch("/api/tts", {
           method: "POST",

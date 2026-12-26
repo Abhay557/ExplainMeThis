@@ -57,7 +57,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) with exactly this sha
     {"id":"summary","title":"...","intro":"ultra-short recap paragraph for last-minute revision","points":["1-2 things to memorise"]}
   ]
 }
-Rules: keep sentences short and scannable. No section may be empty. Facts must be accurate; if unsure, stay general rather than inventing specifics.`;
+Rules: keep sentences short and scannable. No section may be empty. Facts must be accurate; if unsure, stay general rather than inventing specifics. Write formulas in plain inline notation (E = mc^2, (a + b) / 2, x^2) — never LaTeX commands like \\frac or \\alpha, so the notebook and the voice both read them cleanly.`;
 
   const paths = ["/v1/chat/completions", "/v2/chat/completions"];
   let lastError: unknown = null;
