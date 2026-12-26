@@ -90,6 +90,13 @@ The product surface is a notebook page, not a marketing page:
   two-tone (dark key phrase + grey remainder, Aceternity pattern).
 - **Per-section actions**: Listen (Bulbul TTS), Copy — ghost icon buttons, hidden in print.
 - **Sticky index** (desktop): mono numbered list, active section in brand-700.
+- **Planner translation** (from a physical-journal reference): cream pages set into a
+  deep-teal cover (`#1d6073 → #0e323d`), protruding section divider tabs on the page edge
+  (teal sequence, vertical labels), die-cut sticker chips for sample topics, a rotated
+  speech-bubble badge on the cover ("new quest!" / "live breakdown!"), a circled-weekday
+  date tracker (S M T W T F S), handwritten Caveat annotations ("essential listening"
+  player sticker, "topic index"), and terracotta dotted-checkbox bullets. The index is a
+  checklist page: sections tick off (and strike through) once listened to or copied.
 - **Pros/Cons**: two columns, green/red tinted headers (Sarvam accent scales), check/x icons.
 - **Revision summary**: indigo-50 tinted block with left brand border — the "last page" feel.
 - **Print/PDF**: `@media print` strips chrome/buttons, one clean ink page per section flow.

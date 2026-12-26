@@ -12,6 +12,7 @@ import {
   Lightbulb,
   ListOrdered,
   Loader2,
+  Play,
   Sparkles,
   Square,
   Trash2,
@@ -37,6 +38,11 @@ interface LibraryEntry {
 
 const LIBRARY_KEY = "explainmethis-library-v1";
 const SAMPLE_TOPICS = ["Photosynthesis", "How does UPI work?", "Black holes", "Inflation"];
+const STICKER_ROTATIONS = ["rotate-[-2deg]", "rotate-[1.5deg]", "rotate-[-1deg]", "rotate-[2deg]"];
+
+/** Planner divider-tab colors (deep teal sequence, like a tabbed journal). */
+const TAB_COLORS = ["#175263", "#1d6073", "#2a7a8b", "#3d8b96", "#175263", "#2a7a8b", "#52796f", "#8a5a44", "#12424f"];
+const TAB_SHORT = ["Core", "Types", "Examples", "Pros·Cons", "Uses", "How", "History", "Niche", "Revision"];
 
 /** Bold the lead before " — " in a point, Aceternity two-tone style. */
 function BoldLead({ text }: { text: string }) {
@@ -69,6 +75,12 @@ export default function Home() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
+  /** Sections the user has listened to or copied — planner checklist ticks. */
+  const [exploredIds, setExploredIds] = useState<string[]>([]);
+
+  const markExplored = useCallback((id: string) => {
+    setExploredIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
 
   const playTokenRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -211,9 +223,11 @@ export default function Home() {
         return;
       }
       stopSpeaking();
-      void playSection(section, section.id, lang);
+      void playSection(section, section.id, lang).then((ok) => {
+        if (ok) markExplored(section.id);
+      });
     },
-    [playSection, speakingId, stopSpeaking],
+    [markExplored, playSection, speakingId, stopSpeaking],
   );
 
   const handleListenAll = useCallback(() => {
@@ -228,9 +242,10 @@ export default function Home() {
       for (const section of breakdown.sections) {
         const ok = await playSection(section, `all:${section.id}`, lang);
         if (!ok) break;
+        markExplored(section.id);
       }
     })();
-  }, [breakdown, playSection, speakingId, stopSpeaking]);
+  }, [breakdown, markExplored, playSection, speakingId, stopSpeaking]);
 
   /* ---------------- actions ---------------- */
 
@@ -251,6 +266,7 @@ export default function Home() {
         const data = await res.json().catch(() => ({}));
         if (!data.breakdown) throw new Error(data.error || "Generation failed");
         setBreakdown(data.breakdown as Breakdown);
+        setExploredIds([]);
         if (data.warning) setErrorMsg(data.warning);
         requestAnimationFrame(() =>
           document.getElementById("notebook")?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -268,6 +284,7 @@ export default function Home() {
     try {
       await navigator.clipboard.writeText(sectionPlainText(section));
       setCopiedId(section.id);
+      markExplored(section.id);
       setTimeout(() => setCopiedId((c) => (c === section.id ? null : c)), 1600);
     } catch {
       /* clipboard unavailable */
@@ -290,6 +307,7 @@ export default function Home() {
     (entry: LibraryEntry) => {
       stopSpeaking();
       setBreakdown(entry.breakdown);
+      setExploredIds([]);
       requestAnimationFrame(() =>
         document.getElementById("notebook")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       );
@@ -423,18 +441,22 @@ export default function Home() {
             </label>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-ink-muted">Try:</span>
-            {SAMPLE_TOPICS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => void generate(s)}
-                className="rounded-full border border-line bg-white px-3.5 py-1.5 font-medium text-ink-secondary transition hover:border-brand-300 hover:text-brand-800 active:scale-[0.97]"
-              >
-                {s}
-              </button>
-            ))}
+          <div className="mt-7 flex flex-col items-center gap-2.5">
+            <p className="font-hand -rotate-2 text-[24px] leading-none text-[#b3553f]">
+              topic stickers — pick a quest
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm">
+              {SAMPLE_TOPICS.map((s, i) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => void generate(s)}
+                  className={`rounded-full bg-white px-4 py-2 font-medium text-ink-secondary shadow-[0_3px_0_rgba(31,31,31,0.12),0_10px_20px_-10px_rgba(31,31,31,0.35)] ring-[3px] ring-white outline outline-1 outline-black/10 transition hover:scale-105 hover:text-brand-800 active:scale-95 ${STICKER_ROTATIONS[i % STICKER_ROTATIONS.length]}`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
 
           {errorMsg && (
@@ -494,23 +516,39 @@ export default function Home() {
         {breakdown && (
           <div className="grid gap-6 pb-16 lg:grid-cols-[210px_minmax(0,1fr)]">
             <aside className="no-print hidden lg:block">
-              <div className="sticky top-24 space-y-5">
-                <div>
-                  <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-ink-muted">Index</p>
-                  <nav className="mt-3 space-y-1" aria-label="Notebook sections">
-                    {SECTION_META.map((m) => (
+              <div className="sticky top-24 rounded-[20px] border border-[#e7ddc8] bg-[#fffdf4] p-4 shadow-[0_14px_30px_-18px_rgba(31,31,31,0.35)] [background-image:repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,#f0e9d8_27px,#f0e9d8_28px)]">
+                <p className="font-hand text-[27px] leading-none text-[#b3553f]">topic index</p>
+                <p className="font-mono-label mt-1.5 text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                  Tick sections as you explore
+                </p>
+                <nav className="mt-3 space-y-0.5" aria-label="Notebook sections">
+                  {SECTION_META.map((m) => {
+                    const done = exploredIds.includes(m.id);
+                    return (
                       <a
                         key={m.id}
                         href={`#sec-${m.id}`}
-                        className="group flex items-baseline gap-2.5 rounded-lg px-2 py-1.5 text-sm text-ink-secondary transition hover:bg-white hover:text-ink"
+                        className="group flex items-center gap-2.5 rounded-lg px-1.5 py-[7px] text-sm text-ink-secondary transition hover:bg-white hover:text-ink"
                       >
+                        <span
+                          aria-hidden="true"
+                          className={
+                            done
+                              ? "grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-2 border-[#175263] bg-[#175263] text-white"
+                              : "grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-2 border-[#c65d43]/70 bg-white"
+                          }
+                        >
+                          {done && <Check className="h-3 w-3" strokeWidth={3.5} />}
+                        </span>
                         <span className="font-mono-label text-xs font-semibold text-brand-600">{m.numeral}</span>
-                        <span className="leading-tight">{m.title}</span>
+                        <span className={`leading-tight ${done ? "text-ink-muted line-through decoration-[#c65d43]/60" : ""}`}>
+                          {m.title}
+                        </span>
                       </a>
-                    ))}
-                  </nav>
-                </div>
-                <div className="space-y-2 border-t border-dotted border-line pt-4">
+                    );
+                  })}
+                </nav>
+                <div className="mt-3 space-y-2 border-t border-dotted border-[#d8cdb2] pt-4">
                   <button
                     type="button"
                     onClick={handleListenAll}
@@ -539,12 +577,33 @@ export default function Home() {
               </div>
             </aside>
 
+            <div className="relative">
+              {/* mobile section tabs */}
+              <nav className="no-print mb-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden" aria-label="Notebook sections">
+                {SECTION_META.map((m, i) => (
+                  <a
+                    key={m.id}
+                    href={`#sec-${m.id}`}
+                    style={{ background: TAB_COLORS[i % TAB_COLORS.length] }}
+                    className="shrink-0 rounded-lg px-3 py-1.5 font-mono-label text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-sm"
+                  >
+                    {m.numeral} {TAB_SHORT[i % TAB_SHORT.length]}
+                  </a>
+                ))}
+              </nav>
+              <div className="rounded-[26px] bg-[linear-gradient(135deg,#1d6073,#0e323d)] p-2.5 shadow-[0_28px_55px_-22px_rgba(14,50,61,0.6)] md:p-4">
             <article
               id="notebook"
-              className="notebook-page notebook-paper notebook-shadow scroll-mt-24 rounded-xl border border-line-soft px-6 py-9 md:px-14 md:py-12 md:pl-24"
+              className="notebook-page notebook-paper scroll-mt-24 rounded-[16px] px-6 py-9 md:px-14 md:py-12 md:pl-24"
             >
               {/* Cover */}
-              <header className="rise-in">
+              <header className="rise-in relative">
+                <span className="no-print absolute right-2 top-10 hidden rotate-[-3deg] md:block" aria-hidden="true">
+                  <span className="relative inline-block rounded-full border-2 border-[#2b2b2b] bg-white px-3.5 py-1.5 font-hand text-[22px] leading-none text-[#b3553f] shadow-[2px_3px_0_rgba(43,43,43,0.9)]">
+                    {breakdown.source === "sarvam" ? "live breakdown!" : "new quest!"}
+                    <span className="absolute -bottom-[7px] left-7 h-3 w-3 rotate-45 border-b-2 border-r-2 border-[#2b2b2b] bg-white" />
+                  </span>
+                </span>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p className="font-mono-label text-[11px] uppercase tracking-[0.22em] text-brand-700">
                     ExplainMeThis · Notebook
@@ -565,43 +624,79 @@ export default function Home() {
                 <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-ink-secondary">
                   {breakdown.tagline}
                 </p>
-                <p className="font-mono-label mt-4 text-xs uppercase tracking-[0.14em] text-ink-muted">
-                  {new Date(breakdown.generatedAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                  {" · "}
-                  {LEVELS.find((l) => l.id === breakdown.level)?.label || breakdown.level}
-                  {" · "}
-                  {breakdown.language}
-                </p>
-                {/* mobile actions */}
-                <div className="no-print mt-5 flex flex-wrap gap-2 lg:hidden">
-                  <button
-                    type="button"
-                    onClick={handleListenAll}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(to_bottom,#3a3f5c,#1e2033)] px-4 py-2 text-sm font-medium text-white active:scale-[0.97]"
-                  >
-                    {speakingId?.startsWith("all:") ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    {speakingId?.startsWith("all:") ? "Stop" : "Listen to full page"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={saveToLibrary}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium active:scale-[0.97]"
-                  >
-                    {savedFlash ? <Check className="h-4 w-4 text-accent-green-600" /> : <Bookmark className="h-4 w-4 text-brand-700" />}
-                    {savedFlash ? "Saved" : "Save"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium active:scale-[0.97]"
-                  >
-                    <Download className="h-4 w-4 text-brand-700" />
-                    PDF
-                  </button>
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+                  <p className="font-mono-label text-xs uppercase tracking-[0.14em] text-ink-muted">
+                    {new Date(breakdown.generatedAt).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                    {" · "}
+                    {LEVELS.find((l) => l.id === breakdown.level)?.label || breakdown.level}
+                    {" · "}
+                    {breakdown.language}
+                  </p>
+                  <div className="no-print hidden items-center gap-1 sm:flex" aria-hidden="true">
+                    {["S", "M", "T", "W", "T", "F", "S"].map((d, di) => {
+                      const active = new Date(breakdown.generatedAt).getDay() === di;
+                      return (
+                        <span
+                          key={di}
+                          className={
+                            active
+                              ? "font-mono-label grid h-6 w-6 place-items-center rounded-full border-2 border-[#c65d43] text-[11px] font-bold text-[#b3553f]"
+                              : "font-mono-label grid h-6 w-6 place-items-center rounded-full text-[11px] text-ink-muted"
+                          }
+                        >
+                          {d}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+                {/* essential listening sticker player */}
+                <div className="no-print mt-6 max-w-xl -rotate-[0.5deg] rounded-2xl border-2 border-[#2b2b2b]/85 bg-[#e8f1f6] px-4 py-3 shadow-[3px_4px_0_rgba(43,43,43,0.85)]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span className="font-hand text-[27px] leading-none text-[#175263]">essential listening</span>
+                    <span className="flex h-5 items-end gap-[3px]" aria-hidden="true">
+                      {[0.5, 0.95, 0.65, 1, 0.55].map((h, bi) => (
+                        <span
+                          key={bi}
+                          className={`w-[3px] rounded-full bg-[#175263] ${speakingId ? "animate-pulse" : ""}`}
+                          style={{ height: `${h * 20}px`, animationDelay: `${bi * 130}ms` }}
+                        />
+                      ))}
+                    </span>
+                    <span className="font-mono-label text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                      Bulbul voice
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleListenAll}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#12424f] px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition hover:brightness-125 active:scale-[0.97]"
+                    >
+                      {speakingId?.startsWith("all:") ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      {speakingId?.startsWith("all:") ? "Stop reading" : "Listen to full page"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={saveToLibrary}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#2b2b2b]/25 bg-white/80 px-4 py-2 text-sm font-medium transition hover:bg-white active:scale-[0.97]"
+                    >
+                      {savedFlash ? <Check className="h-4 w-4 text-accent-green-600" /> : <Bookmark className="h-4 w-4 text-[#175263]" />}
+                      {savedFlash ? "Saved" : "Save"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#2b2b2b]/25 bg-white/80 px-4 py-2 text-sm font-medium transition hover:bg-white active:scale-[0.97]"
+                    >
+                      <Download className="h-4 w-4 text-[#175263]" />
+                      PDF
+                    </button>
+                  </div>
                 </div>
               </header>
 
@@ -733,7 +828,9 @@ export default function Home() {
                                 <ul className="mt-4 space-y-2.5">
                                   {section.points.map((p, i) => (
                                     <li key={i} className="flex gap-2.5 text-[16px] leading-8 text-ink-secondary">
-                                      <span className="mt-[13px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />
+                                      <span className="mt-[9px] grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[4px] border-2 border-[#c65d43]/80 bg-white" aria-hidden="true">
+                                        <span className="h-[5px] w-[5px] rounded-full bg-[#c65d43]" />
+                                      </span>
                                       <span><BoldLead text={p} /></span>
                                     </li>
                                   ))}
@@ -748,6 +845,27 @@ export default function Home() {
                 })}
               </div>
             </article>
+              </div>
+              {/* desktop planner edge tabs */}
+              <nav
+                className="no-print absolute -right-3 top-24 z-20 hidden w-[30px] flex-col gap-[6px] lg:flex"
+                aria-label="Notebook section tabs"
+              >
+                {SECTION_META.map((m, i) => (
+                  <a
+                    key={m.id}
+                    href={`#sec-${m.id}`}
+                    title={m.title}
+                    style={{ background: TAB_COLORS[i % TAB_COLORS.length] }}
+                    className="group flex h-12 items-center justify-center rounded-l-[4px] rounded-r-[10px] shadow-[2px_3px_8px_rgba(0,0,0,0.3)] transition-all hover:w-[40px]"
+                  >
+                    <span className="font-mono-label rotate-180 text-[9px] font-bold uppercase tracking-[0.18em] text-white [writing-mode:vertical-rl]">
+                      {TAB_SHORT[i % TAB_SHORT.length]}
+                    </span>
+                  </a>
+                ))}
+              </nav>
+            </div>
           </div>
         )}
 
